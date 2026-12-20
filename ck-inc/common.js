@@ -501,7 +501,9 @@ class cBrowser {
 
 		try {
 			if (navigator.permissions && navigator.permissions.query) {
-				const oStatus = await navigator.permissions.query({ name: 'clipboard-read' })
+				const oStatus = await navigator.permissions.query({
+					name: 'clipboard-read'
+				})
 				console.log(`clipboard-read permission: ${oStatus.state}`)
 				if (oStatus.state === 'denied')
 					return null
@@ -514,8 +516,10 @@ class cBrowser {
 			const oParsed = JSON.parse(sText)
 			if (typeof oParsed === 'object' && oParsed !== null)
 				return sText
-		} catch {
-			// ignore clipboard permission errors or non-JSON clipboard contents
+
+			this.writeConsoleWarning('clipboard contents are not a JSON object')
+		} catch (oErr) {
+			this.writeConsoleWarning(`unable to read JSON from clipboard: ${oErr}`)
 		}
 
 		return null
